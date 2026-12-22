@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JavaScript mashqlari: forma va hodisalar</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 560px; margin: 0 auto; padding: 16px; color: #1d2433; background: #fff; }
+  section { border-top: 2px solid #dbe0ea; padding: 12px 0; }
+  h2 { font-size: 1.05rem; }
+  input, button { font: inherit; padding: 6px 10px; margin: 3px 0; }
+  li { cursor: pointer; margin: 4px 0; }
+  .chizilgan { text-decoration: line-through; }
+  #modal { border: 2px solid #3457d5; padding: 12px; margin-top: 8px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+
+<section>
+  <h2>1. Bo‘sh ismni tekshirish</h2>
+  <form id="f1">
+    <input id="ism1" placeholder="Ism">
+    <button>Yuborish</button>
+  </form>
+  <p id="n1"></p>
+</section>
+
+<section>
+  <h2>2. Salomlashuv</h2>
+  <form id="f2">
+    <input id="ism2" placeholder="Ism" required>
+    <input id="familiya" placeholder="Familiya" required>
+    <button>Yuborish</button>
+  </form>
+  <p id="n2"></p>
+</section>
+
+<section>
+  <h2>3. Yosh tekshiruvchi</h2>
+  <form id="f3">
+    <input id="yosh" type="number" min="0" placeholder="Yosh" required>
+    <button>Tekshirish</button>
+  </form>
+  <p id="n3"></p>
+</section>
+
+<section>
+  <h2>4. Login</h2>
+  <form id="f4">
+    <input id="login" placeholder="Login">
+    <input id="parol" type="password" placeholder="Parol">
+    <button>Kirish</button>
+  </form>
+  <p id="n4"></p>
+</section>
+
+<section>
+  <h2>5. Mini Todo</h2>
+  <form id="f5">
+    <input id="vazifa" placeholder="Vazifa">
+    <button>Qo‘shish</button>
+  </form>
+  <ul id="todo"></ul>
+</section>
+
+<section>
+  <h2>6. Enter bilan qo‘shish</h2>
+  <input id="enterInput" placeholder="Yozing va Enter bosing">
+  <p id="n6"></p>
+</section>
+
+<section>
+  <h2>7. Escape bilan yopish</h2>
+  <button id="ochish">Oynani ochish</button>
+  <div id="modal">Yopish uchun Escape tugmasini bosing.</div>
+</section>
+
+<section>
+  <h2>8 va 9. O‘chirish va ustidan chizish</h2>
+  <ul id="royxat">
+    <li><span>Non olish</span> <button>O‘chirish</button></li>
+    <li><span>Dars qilish</span> <button>O‘chirish</button></li>
+    <li><span>Kitob o‘qish</span> <button>O‘chirish</button></li>
+  </ul>
+</section>
+
+<section>
+  <h2>10. Tezkor qidiruv</h2>
+  <input id="qidiruv" placeholder="Qidirish">
+  <ul id="mevalar">
+    <li>Olma</li><li>Anor</li><li>Uzum</li><li>Banan</li><li>Shaftoli</li>
+  </ul>
+</section>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+
+  // 1. preventDefault() sahifa yangilanishini to‘xtatadi
+  $("f1").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const ism = $("ism1").value.trim(); // faqat probel bo‘lsa ham bo‘sh hisoblanadi
+    $("n1").textContent = ism === "" ? "Ism kiritilmadi!" : "Ism: " + ism;
+  });
+
+  // 2. Salomlashuv
+  $("f2").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const ism = $("ism2").value.trim();
+    const familiya = $("familiya").value.trim();
+    $("n2").textContent = `Xush kelibsiz, ${ism} ${familiya}!`;
+    e.target.reset();
+  });
+
+  // 3. Yosh (18 yoshga ham ruxsat beriladi)
+  $("f3").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const yosh = Number($("yosh").value);
+    $("n3").textContent = yosh >= 18 ? "Ruxsat bor" : "Ruxsat yo‘q";
+  });
+
+  // 4. Login
+  $("f4").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const togri = $("login").value === "admin" && $("parol").value === "1234";
+    $("n4").textContent = togri ? "Kirish muvaffaqiyatli" : "Xato";
+    $("n4").style.color = togri ? "green" : "red";
+  });
+
+  // 5. Mini Todo
+  $("f5").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const matn = $("vazifa").value.trim();
+    if (!matn) return;
+    const li = document.createElement("li");
+    li.textContent = matn; // innerHTML emas: xavfsizroq
+    $("todo").append(li);
+    e.target.reset();
+  });
+
+  // 6. Enter
+  $("enterInput").addEventListener("keydown", (e) => {
+    if (e.key !== "Enter") return;
+    console.log(e.target.value);
+    $("n6").textContent = e.target.value;
+    e.target.value = "";
+  });
+
+  // 7. Escape (butun sahifada tinglanadi)
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") $("modal").hidden = true;
+  });
+  $("ochish").addEventListener("click", () => ($("modal").hidden = false));
+
+  // 8 va 9. Bitta listener: event delegation
+  $("royxat").addEventListener("click", (e) => {
+    const li = e.target.closest("li");
+    if (!li) return;
+    if (e.target.tagName === "BUTTON") li.remove();
+    else li.querySelector("span").classList.toggle("chizilgan");
+  });
+
+  // 10. Qidiruv filtri
+  $("qidiruv").addEventListener("input", (e) => {
+    const soz = e.target.value.toLowerCase();
+    for (const li of $("mevalar").children) {
+      li.hidden = !li.textContent.toLowerCase().includes(soz);
+    }
+  });
+</script>
+</body>
+</html>
